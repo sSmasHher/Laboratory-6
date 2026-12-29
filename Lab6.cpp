@@ -1,70 +1,77 @@
-/*****************************
-* Автор: Полудинцев Никита   *
-* Вариант: 23                *
-* Название: Лабораторная 6   *
-*****************************/
+/******************************
+ * Автор:   Полудинцев Никита *
+ * Задание: Функции           *
+ * Вариант: 23                *
+ *****************************/
 
 #include <iostream>
-#include <iomanip>
 #include <cmath>
-
-#include <iostream>
 
 using namespace std;
 
-int countInInterval(const double* arr, int size, double a, double b) {
-    if (arr == nullptr || size <= 0 || a >= b) {
-        return 0;
-    }
+// Counts elements strictly between the bounds without modifying the input array.
+int countInInterval(const double values[], int count, double lowerBound, double upperBound) {
+  int result = 0;
 
-    int count = 0;
-    for (int i = 0; i < size; ++i) {
-        if (arr[i] > a && arr[i] < b) {
-            count++;
-        }
+  for (int elementIndex = 0; elementIndex < count; ++elementIndex) {
+    if (values[elementIndex] > lowerBound && values[elementIndex] < upperBound) {
+      ++result;
     }
-    return count;
+  }
+
+  return result;
 }
-void inputArray(double* arr, int size, char name) {
-    if (size <= 0) return;
-    cout << "Введите " << size << " элементов массива " << name << ": ";
-    for (int i = 0; i < size; ++i) {
-        cin >> arr[i];
+
+bool inputArray(double values[], int count, char arrayName) {
+  const double maxElement = 1000.0;
+
+  cout << "Enter " << count << " values for " << arrayName << ": ";
+  for (int elementIndex = 0; elementIndex < count; ++elementIndex) {
+    cin >> values[elementIndex];
+    if (!cin || !isfinite(values[elementIndex]) || abs(values[elementIndex]) > maxElement) {
+      return false;
     }
+  }
+
+  return true;
 }
 
 int main() {
-    setlocale(LC_ALL, "Russian");
+  const int maxSize = 100;
+  double lowerBound, upperBound;
+  double arrayA[maxSize], arrayL[maxSize], arrayT[maxSize];
+  int sizeA, sizeL, sizeT;
+  int countA, countL, countT;
 
-    double a, b;
-    cout << "Введите границы интервала a и b (через пробел): ";
-    cin >> a >> b;
+  cout << "Interval bounds: ";
+  cin >> lowerBound >> upperBound;
+  if (!cin || !isfinite(lowerBound) || !isfinite(upperBound) || lowerBound >= upperBound) {
+    cout << "INVALID\n";
+    return 1;
+  }
 
-    int n, m, k;
-    cout << "Введите размеры массивов n, m, k (через пробел): ";
-    cin >> n >> m >> k;
+  cout << "Array sizes (A, L, T): ";
+  cin >> sizeA >> sizeL >> sizeT;
+  if (!cin || sizeA < 1 || sizeA > maxSize || sizeL < 1 || sizeL > maxSize
+    || sizeT < 1 || sizeT > maxSize) {
+    cout << "INVALID\n";
+    return 1;
+  }
 
-    double* A = (n > 0) ? new double[n] : nullptr;
-    double* L = (m > 0) ? new double[m] : nullptr;
-    double* T = (k > 0) ? new double[k] : nullptr;
+  if (!inputArray(arrayA, sizeA, 'A') || !inputArray(arrayL, sizeL, 'L')
+    || !inputArray(arrayT, sizeT, 'T')) {
+    cout << "INVALID\n";
+    return 1;
+  }
 
-    inputArray(A, n, 'A');
-    inputArray(L, m, 'L');
-    inputArray(T, k, 'T');
+  countA = countInInterval(arrayA, sizeA, lowerBound, upperBound);
+  countL = countInInterval(arrayL, sizeL, lowerBound, upperBound);
+  countT = countInInterval(arrayT, sizeT, lowerBound, upperBound);
 
-    int countA = countInInterval(A, n, a, b);
-    int countL = countInInterval(L, m, a, b);
-    int countT = countInInterval(T, k, a, b);
+  cout << "\nA: " << countA
+    << "\nL: " << countL
+    << "\nT: " << countT << endl;
 
-    cout << "\nРезультаты для интервала (" << a << ", " << b << "):\n";
-    cout << "В массиве A элементов в интервале: " << countA << endl;
-    cout << "В массиве L элементов в интервале: " << countL << endl;
-    cout << "В массиве T элементов в интервале: " << countT << endl;
-
-    delete[] A;
-    delete[] L;
-    delete[] T;
-
-    return 0;
+  return 0;
 }
 
