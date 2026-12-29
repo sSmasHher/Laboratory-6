@@ -6,10 +6,10 @@
 
 #include <iostream>
 #include <cmath>
+#include <cctype>
 
 using namespace std;
 
-// Counts elements strictly between the bounds without modifying the input array.
 int countInInterval(const double values[], int count, double lowerBound, double upperBound) {
   int result = 0;
 
@@ -22,13 +22,19 @@ int countInInterval(const double values[], int count, double lowerBound, double 
   return result;
 }
 
+bool inputSize(int& size, int maxSize) {
+  cin >> size;
+  return cin && (cin.eof() || isspace(cin.peek())) && size >= 1 && size <= maxSize;
+}
+
 bool inputArray(double values[], int count, char arrayName) {
   const double maxElement = 1000.0;
 
   cout << "Enter " << count << " values for " << arrayName << ": ";
   for (int elementIndex = 0; elementIndex < count; ++elementIndex) {
     cin >> values[elementIndex];
-    if (!cin || !isfinite(values[elementIndex]) || abs(values[elementIndex]) > maxElement) {
+    if (!cin || (!cin.eof() && !isspace(cin.peek()))
+      || !isfinite(values[elementIndex]) || abs(values[elementIndex]) > maxElement) {
       return false;
     }
   }
@@ -44,16 +50,21 @@ int main() {
   int countA, countL, countT;
 
   cout << "Interval bounds: ";
-  cin >> lowerBound >> upperBound;
-  if (!cin || !isfinite(lowerBound) || !isfinite(upperBound) || lowerBound >= upperBound) {
+  cin >> lowerBound;
+  if (!cin || (!cin.eof() && !isspace(cin.peek()))) {
+    cout << "INVALID\n";
+    return 1;
+  }
+  cin >> upperBound;
+  if (!cin || (!cin.eof() && !isspace(cin.peek()))
+    || !isfinite(lowerBound) || !isfinite(upperBound) || lowerBound >= upperBound) {
     cout << "INVALID\n";
     return 1;
   }
 
   cout << "Array sizes (A, L, T): ";
-  cin >> sizeA >> sizeL >> sizeT;
-  if (!cin || sizeA < 1 || sizeA > maxSize || sizeL < 1 || sizeL > maxSize
-    || sizeT < 1 || sizeT > maxSize) {
+  if (!inputSize(sizeA, maxSize) || !inputSize(sizeL, maxSize)
+    || !inputSize(sizeT, maxSize)) {
     cout << "INVALID\n";
     return 1;
   }
